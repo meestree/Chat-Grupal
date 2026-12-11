@@ -5,7 +5,6 @@ import time
 import json
 from datetime import datetime
 
-
 class Servidor:
     def __init__(self):
         self.colores = {
@@ -16,7 +15,7 @@ class Servidor:
             "CIAN_CLARO": "\033[1;36m"
         }
 
-        self.ipServer = "192.168.1.108"
+        self.ipServer = socket.gethostbyname(socket.gethostname())
 
         # socket: {ip, nombre, color, hilo} - Formato del diccionario
         self.datos_usuarios = {}
@@ -220,20 +219,10 @@ class Servidor:
             if not datos:
                 return
 
-            entrada = {
-                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "ip": datos["ip"][0],
-                "nombre": datos["nombre"],
-                "mensaje": mensaje.split(f"{datos['nombre']}: ")[1]
-            }
+            entrada = self.formatear_entrada(datos["nombre"], mensaje.split(f"{datos['nombre']}: ")[1])
 
         else:
-            entrada = {
-                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "ip": self.ipServer,
-                "nombre": "Servidor",
-                "mensaje": mensaje
-            }
+            entrada = self.formatear_entrada("servidor", mensaje)
 
         # Añadimos la entrada al archivo
         with open(archivo, "r+", encoding="utf-8") as f:
@@ -247,6 +236,15 @@ class Servidor:
             json.dump(data, f, indent=4)
             f.truncate()
 
+    def formatear_entrada(self, nombre, mensaje):
+        entrada = {
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "ip": self.ipServer,
+            "nombre": nombre,
+            "mensaje": mensaje
+        }
+
+        return entrada;
 
 if __name__ == "__main__":
     Servidor().ejecutar()
