@@ -79,13 +79,11 @@ class Servidor:
                 # Obtiene los datos de los usuarios
                 datos = self.datos_usuarios[cliente]
 
-                # Da formato al mensaje para que se muestre del color adecuado
                 mensaje_coloreado = f"{datos['color']}{mensaje}\033[0m"
 
                 # Muestra el mensaje con el formato elegido
                 self.mostrar_mensaje(mensaje_coloreado)
 
-                # Guarda mensaje sin colorear
                 self.guardar_en_historial(cliente, mensaje)
 
                 # Reenvia el mensaje a todos los clientes
