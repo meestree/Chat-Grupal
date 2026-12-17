@@ -2,10 +2,10 @@ import socket
 import threading
 
 class Cliente:
-    def __init__(self, nombre):
+    def __init__(self, nombre, ip):
         self.nombre = nombre
         self.cliente = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.cliente.connect(("192.168.1.108", 5555))
+        self.cliente.connect((ip, 5555))
 
         # Envia el nombre al servidor
         self.cliente.send(self.nombre.encode())
@@ -15,7 +15,7 @@ class Cliente:
             try:
                 mensaje = self.cliente.recv(1024).decode()
                 # Procesa el mensaje
-                self.detectar_mensaje(mensaje)
+                self.detectar_mensaje_recibido(mensaje)
 
             except:
                 # En caso de error, se cierra el socket
@@ -26,7 +26,8 @@ class Cliente:
         self.mostrar_mensaje(mensaje)
         self.cliente.close()
 
-    def detectar_mensaje(self, mensaje):
+    # Detecta el tipo de mensaje que se ha enviado
+    def detectar_mensaje_recibido(self, mensaje):
         if mensaje == f"Se ha expulsado a {self.nombre}":
             self.cerrar_conexion(f"\033[1;31m \nTe han expulsado del servidor. \033[0m")
 
@@ -64,7 +65,7 @@ class Cliente:
         # El hilo principal es el de enviar información
         self.escuchar()
 
-
 if __name__ == "__main__":
     nombre = input("Tu nombre: ")
-    Cliente(nombre).ejecutar()
+    ip = input("IP del servidor: ")
+    Cliente(nombre, ip).ejecutar()
