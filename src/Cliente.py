@@ -1,11 +1,15 @@
 import socket
 import threading
+from Protocolo_mensaje import Mensaje
 
 class Cliente:
     def __init__(self, nombre, ip):
         self.nombre = nombre
         self.cliente = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.cliente.connect((ip, 5555))
+
+        # Creo un objeto protocolo mensaje para poder enviarlos
+        self.protocolo_mensaje = Mensaje
 
         # Envia el nombre al servidor
         self.cliente.send(self.nombre.encode())

@@ -94,6 +94,19 @@ class Servidor:
                 self.desconectar_cliente(cliente)
                 break
 
+    def cerrar_servidor(self):
+        print(f"\n\033[1;31m \n Cerrando servidor... \033[0m")
+        self.guardar_en_historial("servidor", "Cerrando servidor")
+
+        # Envia a todos los clientes que el servidor va a cerrar
+        for cliente in list(self.datos_usuarios.keys()):
+            cliente.send("Server: cerrando servidor".encode())
+
+            # Luego de enviar el mensaje de salir, desconecta los clientes
+            self.desconectar_cliente(cliente, saliendo=True)
+
+        self.servidor.close()
+
     def enviar(self):
         while True:
             # Recoge el mensaje que envía el servidor
@@ -101,17 +114,7 @@ class Servidor:
 
             # En caso de que el mensaje sea salir, cierra el servidor completo
             if mensaje == "/cerrar":
-                print(f"\n\033[1;31m \n Cerrando servidor... \033[0m")
-                self.guardar_en_historial("servidor", mensaje)
-                self.guardar_en_historial("servidor", "Cerrando servidor")
-
-                # Envia a todos los clientes que el servidor va a cerrar
-                for cliente in list(self.datos_usuarios.keys()):
-                    cliente.send("Server: cerrando servidor".encode())
-
-                    # Luego de enviar el mensaje de salir, desconecta los clientes
-                    self.desconectar_cliente(cliente, saliendo=True)
-
+                self.cerrar_servidor()
                 break
 
             # Si el mensaje es /kick, expulsa al usuario
@@ -242,7 +245,7 @@ class Servidor:
             "mensaje": mensaje
         }
 
-        return entrada;
+        return entrada
 
 if __name__ == "__main__":
     Servidor().ejecutar()
