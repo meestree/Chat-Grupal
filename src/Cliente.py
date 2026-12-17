@@ -1,0 +1,71 @@
+import socket
+import threading
+
+class Cliente:
+    def __init__(self, nombre, ip):
+        self.nombre = nombre
+        self.cliente = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.cliente.connect((ip, 5555))
+
+        # Envia el nombre al servidor
+        self.cliente.send(self.nombre.encode())
+
+    def escuchar(self):
+        while True:
+            try:
+                mensaje = self.cliente.recv(1024).decode()
+                # Procesa el mensaje
+                self.detectar_mensaje_recibido(mensaje)
+
+            except:
+                # En caso de error, se cierra el socket
+                self.cerrar_conexion("\nError de conexión.")
+                break
+
+    def cerrar_conexion(self, mensaje):
+        self.mostrar_mensaje(mensaje)
+        self.cliente.close()
+
+    # Detecta el tipo de mensaje que se ha enviado
+    def detectar_mensaje_recibido(self, mensaje):
+        if mensaje == f"Se ha expulsado a {self.nombre}":
+            self.cerrar_conexion(f"\033[1;31m \nTe han expulsado del servidor. \033[0m")
+
+        # Si el mensaje es salir, el usuario se desconecta
+        elif mensaje.endswith("cerrando servidor"):
+            self.cerrar_conexion(f"\n\033[1;31m \n El servidor se ha cerrado \033[0m")
+
+        elif not mensaje:
+            self.cerrar_conexion(f"\n\033[1;31m \n Saliendo... \033[0m")
+
+    @staticmethod
+    def mostrar_mensaje(mensaje):
+        print("\r" + " " * 80, end="")
+        print("\r" + mensaje)
+        print("> ", end="", flush=True)
+
+    def enviar(self):
+        while True:
+            # Recoge el mensaje
+            mensaje = input("> ")
+
+            # Si el mensaje del cliente es salir, se desconecta del servidor
+            if mensaje.strip().lower() == "/salir":
+                # Envia al servidor que se ha desconectado
+                self.cliente.send(f"{self.nombre}: salir".encode())
+                break
+
+            # Si no, envia la información al servidor
+            self.cliente.send(f"{self.nombre}: {mensaje}".encode())
+
+    def ejecutar(self):
+        # Ejecuta la función de escuchar en un hilo
+        threading.Thread(target=self.enviar, daemon=True).start()
+
+        # El hilo principal es el de enviar información
+        self.escuchar()
+
+if __name__ == "__main__":
+    nombre = input("Tu nombre: ")
+    ip = input("IP del servidor: ")
+    Cliente(nombre, ip).ejecutar()
