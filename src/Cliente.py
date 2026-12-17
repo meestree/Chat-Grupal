@@ -1,7 +1,5 @@
 import socket
 import threading
-import sys
-
 
 class Cliente:
     def __init__(self, nombre):
@@ -15,33 +13,29 @@ class Cliente:
     def escuchar(self):
         while True:
             try:
-                # Recibe el mensaje
                 mensaje = self.cliente.recv(1024).decode()
-                if mensaje == f"Se ha expulsado a {self.nombre}":
-                    # el servidor te ha echado
-                    salida = f"\033[1;31m \nTe han expulsado del servidor. \033[0m"
-                    self.mostrar_mensaje(salida)
-                    self.cliente.close()
-                    break
-
-                # Si el mensaje es salir, el usuario se desconecta
-                elif mensaje.endswith("cerrando servidor"):
-                    self.mostrar_mensaje(f"\n\033[1;31m \n El servidor se ha cerrado \033[0m")
-                    self.cliente.close()
-                    break
-
-                elif not mensaje:
-                    self.mostrar_mensaje(f"\n\033[1;31m \n Saliendo... \033[0m")
-                    self.cliente.close()
-                    break
-
-                self.mostrar_mensaje(mensaje)
+                # Procesa el mensaje
+                self.detectar_mensaje(mensaje)
 
             except:
                 # En caso de error, se cierra el socket
-                print("\nError de conexión.")
-                self.cliente.close()
+                self.cerrar_conexion("\nError de conexión.")
                 break
+
+    def cerrar_conexion(self, mensaje):
+        self.mostrar_mensaje(mensaje)
+        self.cliente.close()
+
+    def detectar_mensaje(self, mensaje):
+        if mensaje == f"Se ha expulsado a {self.nombre}":
+            self.cerrar_conexion(f"\033[1;31m \nTe han expulsado del servidor. \033[0m")
+
+        # Si el mensaje es salir, el usuario se desconecta
+        elif mensaje.endswith("cerrando servidor"):
+            self.cerrar_conexion(f"\n\033[1;31m \n El servidor se ha cerrado \033[0m")
+
+        elif not mensaje:
+            self.cerrar_conexion(f"\n\033[1;31m \n Saliendo... \033[0m")
 
     @staticmethod
     def mostrar_mensaje(mensaje):
