@@ -2,19 +2,20 @@ import json
 
 class Mensaje:
     tipos_mensajes = {
-        "404": "ERROR",
-        "101": "MSG",
-        "102": "COMMAND"
+        "ERROR": "404",
+        "MSG": "101",
+        "COMMAND": "102"
     }
 
     def formatear_json(self, accion, usuario, mensaje):
         mensaje = {
-            "type": accion,
+            "type": self.tipos_mensajes[accion],
             "usuario": usuario,
             "mensaje": mensaje
         }
 
         return json.dumps(mensaje)
 
-    def devolver_bytes(self, mensaje_formateado):
+    @staticmethod
+    def devolver_bytes(mensaje_formateado):
         return bytes(mensaje_formateado, encoding="UTF-8")

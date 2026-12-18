@@ -63,14 +63,19 @@ class Cliente:
             # Recoge el mensaje
             mensaje = input("> ")
 
-            # Si el mensaje del cliente es salir, se desconecta del servidor
-            if mensaje.strip().lower() == "/salir":
-                # Envia al servidor que se ha desconectado
-                self.cliente.send(f"{self.nombre}: salir".encode())
+            if self.detectar_mensaje_enviado(mensaje):
                 break
 
             # Si no, envia la información al servidor
             self.cliente.send(f"{self.nombre}: {mensaje}".encode())
+
+    def detectar_mensaje_enviado(self, mensaje):
+        if mensaje.strip().lower() == "/salir":
+            # Envia al servidor que se ha desconectado
+            self.cliente.send(f"{self.nombre}: salir".encode())
+            return True
+
+        return None
 
     def ejecutar(self):
         # Ejecuta la función de escuchar en un hilo
