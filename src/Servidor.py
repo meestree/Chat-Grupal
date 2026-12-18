@@ -128,13 +128,12 @@ class Servidor:
             elif "/users" == mensaje:
                 self.mostrar_usuarios()
 
+            else:
+                mensaje_formateado = f"\033[1;36mServidor: {mensaje}\033[0m"
+                # Lo reenvía a todos los clientes
+                self.reenviar_mensaje(mensaje_formateado, None)
+
             self.guardar_en_historial("servidor", mensaje)
-
-            # Formatea el mensaje
-            mensaje_formateado = f"\033[1;36mServidor: {mensaje}\033[0m"
-
-            # Lo reenvía a todos los clientes
-            self.reenviar_mensaje(mensaje_formateado, None)
 
     @staticmethod
     def mostrar_mensaje(mensaje):

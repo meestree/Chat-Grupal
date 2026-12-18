@@ -19,7 +19,8 @@ class Cliente:
             try:
                 mensaje = self.cliente.recv(1024).decode()
                 # Procesa el mensaje
-                self.detectar_mensaje_recibido(mensaje)
+                if self.detectar_mensaje_recibido(mensaje):
+                    break
 
             except:
                 # En caso de error, se cierra el socket
@@ -28,22 +29,27 @@ class Cliente:
 
     def cerrar_conexion(self, mensaje):
         self.mostrar_mensaje(mensaje)
+        threading.Event().set()
         self.cliente.close()
 
     # Detecta el tipo de mensaje que se ha enviado
     def detectar_mensaje_recibido(self, mensaje):
         if mensaje == f"Se ha expulsado a {self.nombre}":
             self.cerrar_conexion(f"\033[1;31m \nTe han expulsado del servidor. \033[0m")
+            return True
 
         # Si el mensaje es salir, el usuario se desconecta
         elif mensaje.endswith("cerrando servidor"):
             self.cerrar_conexion(f"\n\033[1;31m \n El servidor se ha cerrado \033[0m")
+            return True
 
         elif not mensaje:
             self.cerrar_conexion(f"\n\033[1;31m \n Saliendo... \033[0m")
+            return True
 
         else:
             self.mostrar_mensaje(mensaje)
+            return False
 
     @staticmethod
     def mostrar_mensaje(mensaje):
