@@ -42,6 +42,9 @@ class Cliente:
         elif not mensaje:
             self.cerrar_conexion(f"\n\033[1;31m \n Saliendo... \033[0m")
 
+        else:
+            self.mostrar_mensaje(mensaje)
+
     @staticmethod
     def mostrar_mensaje(mensaje):
         print("\r" + " " * 80, end="")

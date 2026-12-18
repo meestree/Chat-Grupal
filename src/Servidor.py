@@ -5,6 +5,9 @@ import time
 import json
 from datetime import datetime
 
+from pip._internal import self_outdated_check
+
+
 class Servidor:
     def __init__(self):
         self.colores = {
