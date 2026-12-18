@@ -28,23 +28,23 @@ class Cliente:
                 break
 
     def cerrar_conexion(self, mensaje):
-        self.mostrar_mensaje(mensaje)
+        self.mostrar_mensaje(mensaje, final=True)
         threading.Event().set()
         self.cliente.close()
 
     # Detecta el tipo de mensaje que se ha enviado
     def detectar_mensaje_recibido(self, mensaje):
         if mensaje == f"Se ha expulsado a {self.nombre}":
-            self.cerrar_conexion(f"\033[1;31m \nTe han expulsado del servidor. \033[0m")
+            self.cerrar_conexion(f"\033[1;31m Te han expulsado del servidor. \033[0m")
             return True
 
         # Si el mensaje es salir, el usuario se desconecta
         elif mensaje.endswith("cerrando servidor"):
-            self.cerrar_conexion(f"\n\033[1;31m \n El servidor se ha cerrado \033[0m")
+            self.cerrar_conexion(f"\033[1;31m El servidor se ha cerrado \033[0m")
             return True
 
         elif not mensaje:
-            self.cerrar_conexion(f"\n\033[1;31m \n Saliendo... \033[0m")
+            self.cerrar_conexion(f"\033[1;31m Saliendo... \033[0m")
             return True
 
         else:
@@ -52,10 +52,11 @@ class Cliente:
             return False
 
     @staticmethod
-    def mostrar_mensaje(mensaje):
-        print("\r" + " " * 80, end="")
-        print("\r" + mensaje)
-        print("> ", end="", flush=True)
+    def mostrar_mensaje(mensaje, final=False):
+        print("\r", end="")
+        print("\n\r" + mensaje)
+        if(not final):
+            print("> ", end="", flush=True)
 
     def enviar(self):
         while True:
